@@ -11,7 +11,7 @@
     "comparison/__init__.py": "a9c19a6af7298d65c6ae7103d18c9ddef6e0947a1c03d792162ee4e6587c37e8",
     "comparison/models.py": "d2737c505934d599622e7e31416a2b3868ae87a1dbd6435ed76a18709f926aea",
     "manifests/non_chili_v1/class_map.json": "661bc8cfb03254b67c08102b67655efd710690b2d4eee38168e648f628caf090",
-    "README.md": "c568b9320bcd878ac3a24d26e5d2a160ab3b52042f903d8387b739b490eaaf4e",
+    "README.md": "b2a86d98ce9c1d9ebfcd7af52cbdae94c649a07db68610953c8888b98cca2609",
     "requirements.txt": "85de3dc6b7f93da3c5fcdbfc78ed38253543e4293de5bca9f3e0c01f25abcf2d",
     "streamlit_app.py": "279b72cc692300089eab18068790ae67297baa11627d279ce4a208e674d22e55",
     "tuning/__init__.py": "d285d6e3a746e53421ed7a4e0ea96a5eb9dc1ce9939c0fb93b52d2e824ae7f63",
