@@ -1,34 +1,52 @@
-"""Agri Vision on Streamlit Community Cloud.
+"""Agri Vision on Streamlit Community Cloud, showing the original one-page site.
 
-The page around the model is new; the model path is not. Image checks come from
-web_demo.app.decode_image and predictions from web_demo.inference.Detector, the same
-code the FastAPI site and its tests use (checkpoint SHA256, class order, training
-configuration and input size are verified before the model serves anything).
-Uploaded images are kept in memory only and never written to disk.
+The page is the project's own web_demo/static site (index.html, styles.css and the app.js
+logic in agri_component.js), mounted as a Streamlit component. Only the transport changes:
+the browser sends the image to this script instead of POST /api/predict. The model path is
+the tested one: image checks from web_demo.app.decode_image and predictions from
+web_demo.inference.Detector (checkpoint SHA256, class order, training configuration and
+input size are verified before the model serves anything). Images stay in memory only.
 """
+import base64
+import binascii
 from pathlib import Path
+import re
 import sys
+import time
 
 ROOT = Path(__file__).resolve().parent
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from fastapi import HTTPException  # noqa: E402
-from PIL import ImageDraw, ImageFont  # noqa: E402
 import streamlit as st  # noqa: E402
 
-from web_demo.app import decode_image  # noqa: E402
+from web_demo.app import ALLOWED_TYPES, decode_image  # noqa: E402
 from web_demo.inference import Detector  # noqa: E402
 
-CROP_COLOURS = {'Banana': '#d4a017', 'Cauliflower': '#2e86c1', 'Groundnut': '#a04000', 'Radish': '#8e44ad'}
-ALLOWED_TYPES = ['jpg', 'jpeg', 'png', 'webp']
+STATIC = ROOT/'web_demo/static'
+COMPONENT_KEY = 'agri_vision'
+RESPONSE_KEY = 'agri_vision_response'
+
+# Streamlit's own page chrome is hidden so the original site fills the window.
+PAGE_CSS = """<style>
+[data-testid="stHeader"], [data-testid="stToolbar"], [data-testid="stDecoration"], #MainMenu {display:none !important;}
+.stApp, [data-testid="stAppViewContainer"], [data-testid="stMain"] {background:#f6f9f5;}
+[data-testid="stMainBlockContainer"], .block-container {padding:0 !important; max-width:none !important;}
+[data-testid="stVerticalBlock"] {gap:0 !important;}
+</style>"""
 
 
-@st.cache_resource(show_spinner='Loading the model. This can take a minute after the app wakes up.')
+@st.cache_resource(show_spinner=False)
 def get_detector():
     detector = Detector()
     detector.load()
     return detector
+
+
+@st.cache_resource(show_spinner=False)
+def model_status():
+    return {'loaded': False, 'failed': False}
 
 
 def analyse(detector, data):
@@ -45,71 +63,68 @@ def analyse(detector, data):
         detector.lock.release()
 
 
-def draw_boxes(image, detections):
-    annotated = image.copy()
-    draw = ImageDraw.Draw(annotated)
-    longest = max(annotated.size)
-    width = max(2, round(longest/200))
-    font = ImageFont.load_default(size=max(16, round(longest*0.035)))  # stays readable when shrunk to phone width
-    for item in detections:
-        colour = CROP_COLOURS.get(item['crop'], '#27ae60')
-        x1, y1, x2, y2 = item['box']
-        draw.rectangle([x1, y1, x2, y2], outline=colour, width=width)
-        label = f"{item['condition']} {item['confidence']*100:.0f}%"
-        left, top, right, bottom = draw.textbbox((x1, y1), label, font=font)
-        top_edge = max(0, y1-(bottom-top)-2*width)
-        draw.rectangle([x1, top_edge, x1+(right-left)+2*width, top_edge+(bottom-top)+2*width], fill=colour)
-        draw.text((x1+width, top_edge+width-(top-y1)), label, fill='white', font=font)
-    return annotated
+def handle_request(detector, request):
+    """Turn one browser request {id, type, data(base64)} into the response the page expects."""
+    started = time.perf_counter()
+    response = {'id': str(request.get('id', ''))[:64]}
+    try:
+        if request.get('type') not in ALLOWED_TYPES:
+            raise HTTPException(415, 'Choose a JPG, PNG or WebP image.')
+        encoded = request.get('data')
+        if not isinstance(encoded, str) or len(encoded) > (detector.config['max_upload_bytes']*4)//3+8:
+            raise HTTPException(413, 'This file is larger than 10 MB. Choose a smaller image.')
+        try:
+            data = base64.b64decode(encoded, validate=True)
+        except (binascii.Error, ValueError):
+            raise HTTPException(400, 'This image could not be read. Try a different JPG, PNG or WebP file.') from None
+        result, image = analyse(detector, data)
+        image.close()
+        result['processing_ms'] = round((time.perf_counter()-started)*1000, 1)
+        response.update(ok=True, result=result)
+    except HTTPException as error:
+        response.update(ok=False, status=error.status_code, detail=error.detail)
+    except Exception:
+        response.update(ok=False, status=500, detail='The image could not be processed. Try again.')
+    return response
+
+
+@st.cache_resource(show_spinner=False)
+def site_component():
+    html = (STATIC/'index.html').read_text(encoding='utf-8')
+    body = html.split('<body>', 1)[1].rsplit('</body>', 1)[0]
+    leaf = 'data:image/svg+xml;base64,' + base64.b64encode((STATIC/'leaf.svg').read_bytes()).decode()
+    body = re.sub(r'<script\b.*?</script>', '', body.replace('/static/leaf.svg', leaf), flags=re.S)
+    # The site's CSS targets the whole document; inside the component's shadow root the
+    # document-level selectors become the host and a page wrapper. Nothing else changes.
+    css = (STATIC/'styles.css').read_text(encoding='utf-8')
+    css = css.replace(':root{', ':host{display:block;', 1).replace('}body{', '}.av-page{', 1)
+    js = (ROOT/'agri_component.js').read_text(encoding='utf-8')
+    return st.components.v2.component('agri_vision_site', html=f'<div class="av-page">{body}</div>', css=css, js=js)
 
 
 def main():
-    st.set_page_config(page_title='Agri Vision', page_icon='🌱', layout='centered')
-    st.title('Agri Vision')
-    st.write('Upload a photo of a **banana, cauliflower, groundnut or radish** leaf. The model marks the '
-             'conditions it finds and gives each one a confidence score.')
-    st.caption('Research prototype from a final-year project. The confidence score is a model output, not a '
-               'diagnosis; check results with an agricultural expert. Images are processed in memory and not stored.')
+    st.set_page_config(page_title='Agri Vision — Crop health, in focus', page_icon='🌱', layout='wide')
+    st.html(PAGE_CSS)
+    status = model_status()
+    detector = get_detector() if status['loaded'] else None
+    info = detector.public_info() if detector else dict(ready=False, state='unavailable' if status['failed'] else 'loading')
 
-    try:
-        detector = get_detector()
-    except Exception:
-        st.error('The model is unavailable. Try again later or contact the maintainers.')
-        st.stop()
-    cfg = detector.config
+    result = site_component()(key=COMPONENT_KEY, data={'info': info, 'response': st.session_state.get(RESPONSE_KEY)},
+                              on_image_change=lambda: None)
+    # A browser request arrives as a one-run trigger: answer it, then re-render with the response.
+    request = getattr(result, 'image', None)
+    if detector and isinstance(request, dict):
+        st.session_state[RESPONSE_KEY] = handle_request(detector, request)
+        st.rerun()
 
-    upload = st.file_uploader('Choose a JPG, PNG or WebP image (up to 10 MB)', type=ALLOWED_TYPES)
-    if upload is None:
-        st.info('Supported crops: Banana, Cauliflower, Groundnut, Radish (24 conditions in total).')
-    else:
+    # First visit after a cold start: the page shows "Loading model" while the model loads.
+    if detector is None and not status['failed']:
         try:
-            with st.spinner('Analysing the image…'):
-                result, image = analyse(detector, upload.getvalue())
-        except HTTPException as error:
-            st.error(error.detail)
-        else:
-            detections = result['detections']
-            st.image(draw_boxes(image, detections), width='stretch')
-            image.close()
-            if detections:
-                st.success(f"{len(detections)} detection{'s' if len(detections) != 1 else ''} found.")
-                st.table([{'Crop': d['crop'], 'Condition': d['condition'], 'Confidence': f"{d['confidence']*100:.1f}%"}
-                              for d in detections], hide_index=True)
-            else:
-                st.warning('No condition was detected with enough confidence. Try a closer, well-lit photo of '
-                           'a single leaf from a supported crop.')
-            st.caption(f"Processed in {result['inference_ms']/1000:.1f} s.")
-
-    with st.expander('About the model'):
-        status = 'validated on the validation split' if cfg['threshold_validated'] else 'not yet validated'
-        st.markdown(
-            f"- Model: {cfg['display_name']}, {cfg['input_size']} × {cfg['input_size']} input, CPU\n"
-            f"- Trained with federated averaging across three simulated clients\n"
-            f"- Validation results: mAP50–95 59.64%, mAP50 83.99%\n"
-            f"- Results shown at confidence ≥ {cfg['display_threshold']*100:.0f}% ({status})\n"
-            f"- Dataset: Custom Workflow Object Detection v3, Multicrop Disease workspace, Roboflow Universe")
-        if cfg['provisional']:
-            st.warning('Provisional model: not the final selected checkpoint.')
+            get_detector()
+            status['loaded'] = True
+        except Exception:
+            status['failed'] = True
+        st.rerun()
 
 
 if __name__ == '__main__':
