@@ -1,0 +1,19 @@
+{
+  "aggregation": "image-weighted FedAvg",
+  "batch": 2,
+  "dataset_hash": "157b48390ecad0ffeb4e5d70ae4018398156593d28a77b3b55beca8c9f94c1aa",
+  "implementation_hash": "8d2e2a0363d7e5d6d0410a8bafda25f56e6ed6ae7505440fe3ec79a230d263f1",
+  "local_epochs": 1,
+  "lr": 5e-05,
+  "lr_horizon_rounds": 10,
+  "model": "efficientdet_d0",
+  "native_warmup": null,
+  "normalization": "frozen running BN; train affine",
+  "optimizer": "adamw",
+  "optimizer_state": "reset per client per round",
+  "resolution": 640,
+  "schedule": "original 10-round cosine then terminal rate through 30",
+  "schedule_rounds": 30,
+  "seed": 42,
+  "weight_decay": 0.0001
+}

@@ -1,0 +1,29 @@
+{
+  "target": "streamlit",
+  "final": true,
+  "checkpoint_round": 20,
+  "config_hash": "c58e754330cc8f725466d3d19031c8b7f2b3d0a923bf28062b01900801b4dd7f",
+  "files": {
+    ".gitattributes": "8b9c3028d6467ff3be7c793141927841d70f47f52d0590677438f488ca154992",
+    ".gitignore": "6252093f8103b25bf77e3171bfc9952ba9c964480ae8f326dc9c4bb12e6aea28",
+    ".streamlit/config.toml": "1dd5c3278b6d0dc3c424cb915f0448f6803f79405bd9eb46ef82a5a9d3b41304",
+    "comparison/__init__.py": "a9c19a6af7298d65c6ae7103d18c9ddef6e0947a1c03d792162ee4e6587c37e8",
+    "comparison/models.py": "d2737c505934d599622e7e31416a2b3868ae87a1dbd6435ed76a18709f926aea",
+    "manifests/non_chili_v1/class_map.json": "661bc8cfb03254b67c08102b67655efd710690b2d4eee38168e648f628caf090",
+    "README.md": "c568b9320bcd878ac3a24d26e5d2a160ab3b52042f903d8387b739b490eaaf4e",
+    "requirements.txt": "85de3dc6b7f93da3c5fcdbfc78ed38253543e4293de5bca9f3e0c01f25abcf2d",
+    "streamlit_app.py": "21c7c7c53cb7a5e09554c74687d4c5f2106cedd945b04c86980d0923b1c939d4",
+    "tuning/__init__.py": "d285d6e3a746e53421ed7a4e0ea96a5eb9dc1ce9939c0fb93b52d2e824ae7f63",
+    "tuning/models.py": "9b8513b81b52f3301eb6834e1e3799e35433e26c1d0d25c233882d38756d3bb3",
+    "web_demo/__init__.py": "e62fc40c97b553f795c52ddb80506bbc9c3012eb378d8fa1444a560f6287e701",
+    "web_demo/app.py": "aa8f5416f832d8a27f12cdc1a1b919ce3d33dbff0b80d657e02c1eed7a363bf8",
+    "web_demo/config.json": "272903312409b226d0ecb10680d2a58d1d4550cb519e942ec307fe5e863e3374",
+    "web_demo/inference.py": "9d0da8db31231026d300ec321ef171ca4710df614881e1d07c3026374df502d4",
+    "web_demo/models/efficientdet_d0_tuned.pt": "f8bb4277d581625d19d1773f387a33190caec2caa14cb91df7b666fdaf5c9224",
+    "web_demo/models/efficientdet_d0_tuned_training_config.json": "02b722fd118c0b3955ee5b4f833f126415cc9ec4915cbeab886e58a0034880c4",
+    "web_demo/static/app.js": "265ab68e89af002b432eeb52a3419cff54912730164862de4d67a37fb2d784b5",
+    "web_demo/static/index.html": "a917bbbad05ace5601b353027530e51b1f1ba7fe69b7f7afda27c1d121f3e629",
+    "web_demo/static/leaf.svg": "b7f3f235fad39d327df1f1932d4f5723901d386d673991a7dc4706aaf20aa44b",
+    "web_demo/static/styles.css": "9a72cd798d6246023387fd32c32d7a232ae065b51d0bb0ae932c10094513d559"
+  }
+}

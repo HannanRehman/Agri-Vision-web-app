@@ -1,0 +1,20 @@
+{
+  "model": "efficientdet_d0",
+  "adapter": "tuning",
+  "display_name": "EfficientDet-D0",
+  "checkpoint": "web_demo/models/efficientdet_d0_tuned.pt",
+  "checkpoint_sha256": "f8bb4277d581625d19d1773f387a33190caec2caa14cb91df7b666fdaf5c9224",
+  "class_map": "manifests/non_chili_v1/class_map.json",
+  "class_map_sha256": "661bc8cfb03254b67c08102b67655efd710690b2d4eee38168e648f628caf090",
+  "training_config": "web_demo/models/efficientdet_d0_tuned_training_config.json",
+  "checkpoint_config_hash": "c58e754330cc8f725466d3d19031c8b7f2b3d0a923bf28062b01900801b4dd7f",
+  "input_size": 640,
+  "device": "cpu",
+  "threads": 2,
+  "display_threshold": 0.35,
+  "threshold_validated": true,
+  "provisional": false,
+  "source": "Tuned federated EfficientDet-D0, selected trial, best validation round 20",
+  "max_upload_bytes": 10485760,
+  "max_pixels": 20000000
+}
