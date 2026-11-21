@@ -23,9 +23,13 @@ results with an agricultural expert before acting on them.
 
 ## Data
 
-Trained on the *Custom Workflow Object Detection* dataset, version 3, published by the Multicrop Disease
-workspace on Roboflow Universe:
+Trained on the *Custom Workflow Object Detection* dataset, version 3, by MultiCrop Disease, published on
+Roboflow Universe (2025):
 https://universe.roboflow.com/multicrop-disease/custom-workflow-object-detection-2nqxa/dataset/3
+
+The dataset is licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). This repository
+contains only the trained model, not the dataset images. For training, the images were split across three
+simulated federated clients; no images were altered.
 
 ## How the app works
 
